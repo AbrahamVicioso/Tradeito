@@ -1,4 +1,4 @@
-# TradingIA - Multi-Agent MT5 Micro-Trading Environment
+# Tradeito (TradingIA) - Multi-Agent MT5 Micro-Trading Environment
 
 Ambiente para operar micro-operaciones en Exness a través de MetaTrader 5 usando múltiples agentes de IA.
 
@@ -86,3 +86,12 @@ Dry-run en vivo (lee mercado real pero NO envía órdenes):
 ## Disclaimer
 
 Este software es para fines educativos/experimentales. Operar CFDs/FX conlleva alto riesgo de pérdida. Úsalo bajo tu propia responsabilidad.
+
+
+## Aprendizaje continuo (autónomo)
+
+- `docs/LEARNING_LOG.md`: bitácora de operaciones, resultados y lecciones.
+- `docs/skills/`: skills operativas (estudio de mercado, riesgo micro, revisión post-trade).
+- `scripts/scan_market.py`: escáner multi-símbolo (solo lectura) para detectar sesgo BUY/SELL.
+
+Flujo recomendado: **escanear -> estudiar -> operar micro -> registrar -> revisar -> ajustar reglas**.

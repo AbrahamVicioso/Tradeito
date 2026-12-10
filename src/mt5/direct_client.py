@@ -59,14 +59,24 @@ class MT5DirectClient(MT5Client):
         if not mt5.initialize(**kwargs):
             code, msg = mt5.last_error()
             raise RuntimeError(f"MT5 initialize failed ({code}): {msg}")
-        authorized = mt5.login(login=self.login, password=self.password, server=self.server)
-        if not authorized:
-            code, msg = mt5.last_error()
-            mt5.shutdown()
-            raise RuntimeError(f"MT5 login failed ({code}): {msg}")
+
+        # Login only when credentials are explicitly provided.
+        # If MT5 terminal is already logged in, we can use the existing session.
+        if self.login and int(self.login) > 0:
+            authorized = mt5.login(login=int(self.login), password=self.password, server=self.server)
+            if not authorized:
+                code, msg = mt5.last_error()
+                mt5.shutdown()
+                raise RuntimeError(f"MT5 login failed ({code}): {msg}")
+
         info = mt5.account_info()
         if info is None:
-            raise RuntimeError("MT5 account_info() returned None after login")
+            code, msg = mt5.last_error()
+            mt5.shutdown()
+            raise RuntimeError(
+                f"MT5 connected but no account session is available ({code}): {msg}. "
+                "Log in in the MT5 terminal or set mt5.login/password/server in config."
+            )
         log.info("Connected to MT5 account %s on %s (balance=%.2f)", info.login, info.server, info.balance)
 
     def shutdown(self) -> None:
