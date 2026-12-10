@@ -137,3 +137,70 @@ Registro de aprendizajes y resultados para mejorar el sistema de forma iterativa
 - No operar contra tendencia fuerte de M15/M30.
 - Backtest rápido sobre velas MT5 históricas antes de activar cada estrategia.
 - Reducir tamaño tras 2 pérdidas seguidas (regla de enfriamiento).
+
+## Sesión v2 (2026-12-10 18:46 UTC) — con mecanismos mejorados
+- Balance inicial: 9,991.35 USD
+- Balance final: 9,992.74 USD
+- **Neto sesión: +1.39 USD**
+- Posiciones abiertas: 0
+
+### Mecanismos aplicados (nuevos)
+1. **Confirmación multi-timeframe**: solo entrar si M5 y M15 tienen tendencia alineada (EMA9/EMA21).
+2. **Filtro de RSI en M1**: evitar extremos sin reversión (40-60 zona neutra, <40 con vela alcista para compra, >60 con vela bajista para venta).
+3. **Cool-down**: si 2+ pérdidas en 60 min, exigir score más fuerte para entrar.
+4. **Gestión activa**: cerrar en +0.50 (ganancia), cerrar en -0.50 (pérdida), mover SL a breakeven en zona pequeña de profit.
+5. **Tamaños micro**: 0.01 FX/XAU, 0.10 ETH.
+
+### Operaciones
+| # | Símbolo | Lado | Vol | Entrada | Cierre | Resultado |
+|---|---------|------|-----|---------|--------|-----------|
+| 1 | EURUSDm | SELL | 0.01 | 1.07876 | 1.07871 | -0.05 |
+| 2 | XAUUSDm | SELL | 0.01 | 3724.584 | TP 3723.232 | +1.13 |
+| 3 | ETHUSDm | SELL | 0.10 | 1463.25 | TP/SL breakeven | ~+0.10 |
+
+### Lecciones v2
+- La confirmación M5+M15 alineada redujo entradas en contra de tendencia (USDJPYm se saltó por falta de alineación).
+- El cool-down evitó entradas débiles tras pérdidas recientes.
+- XAUUSDm fue el único ganador claro (+1.13); EURUSDm se cortó en -0.05 (casi breakeven).
+- Neto positivo por primera vez en el día (+1.39 USD), pero muestra pequeña (3 trades).
+
+### Acumulado del día
+- Inicio del día: 10,000.00 | Final: 9,992.74 | **Neto día: -7.26 USD**
+
+### Próximas mejoras
+- Añadir filtro de rango horario (evitar openings/cierres de mercado con spread alto).
+- Backtest rápido sobre velas MT5 antes de activar cada setup.
+- Regla: tras 3 cierres negativos seguidos, pausar sesión 30 min.
+
+## Sesión v3 (2026-12-10 18:50 UTC) — filtros horario y pausa por racha
+- Balance inicial: 9,992.74 USD
+- Balance final: 9,991.47 USD
+- **Neto sesión: -1.27 USD**
+- Posiciones abiertas: 0
+- Loss streak al inicio: 0 (sin pausa)
+- Filtro horario: OK (minuto dentro de ventana segura)
+
+### Operaciones
+| # | Símbolo | Lado | Vol | Entrada | Resultado |
+|---|---------|------|-----|---------|-----------|
+| 1 | EURUSDm | SELL | 0.01 | 1.07861 | ~0.00 (breakeven) |
+| 2 | XAUUSDm | SELL | 0.01 | 3723.74 | -1.11 (corte pérdida -0.50) |
+| 3 | ETHUSDm | SELL | 0.10 | 1463.95 | ~0.00 (breakeven) |
+| 4 | GBPUSDm | SELL | 0.01 | 1.29281 | ~0.00 (breakeven) |
+
+### Mecanismos v3 aplicados
+1. **Filtro horario**: solo operar entre min 15 y 55 de cada hora (evitar aperturas/cierres con spread alto).
+2. **Pausa por racha**: 3+ pérdidas seguidas = no entrar (no se activó, streak=0).
+3. **Confirmación multi-timeframe**: M5 y M15 alineados (USDJPYm se saltó por falta de alineación).
+4. **Gestión activa**: XAUUSDm se cortó en -0.50 rápidamente (-1.11 real por movimiento rápido). Las otras 3 se movieron a breakeven y no perdieron.
+
+### Lecciones
+- Cortar pérdidas rápido funciona (XAUUSDm no profundizó más).
+- El problema sigue siendo que los setups rara vez alcanzan TP; se quedan en breakeven o pequeña pérdida.
+- GBPUSDm y EURUSDm tuvieron spreads muy bajos (6-8 pts), ideales para micro.
+- Acumulado del día: 10,000.00 → 9,991.47 = **-8.53 USD**
+
+### Próximas mejoras
+- Aumentar requisito de score para entrar (ej. buy/sell >= 4 en vez de 2).
+- Solo operar si RSI M1 está en zona de reversión clara (<35 o >65), no en zona neutra.
+- Considerar no operar si todos los símbolos muestran dirección mixta.
