@@ -1,0 +1,77 @@
+# TradingIA configuration
+
+app:
+  name: "TradingIA"
+  mode: "paper" # paper | live
+  log_level: "INFO"
+  loop_interval_seconds: 2.0
+  timezone: "UTC"
+
+mt5:
+  # mode: direct (Windows/Wine Python with MetaTrader5 package) | bridge (TCP bridge)
+  mode: "direct"
+  login: 0
+  password: ""
+  server: "Exness-MT5Trial"
+  terminal_path: "" # optional path to terminal64.exe
+  bridge_host: "127.0.0.1"
+  bridge_port: 8787
+  bridge_token: "change-me"
+  magic: 20241209
+  deviation: 20
+
+trading:
+  enabled: false          # MUST be true to send real orders
+  dry_run: true           # when true, never send orders (even if enabled)
+  symbols:
+    - "XAUUSDm"
+  timeframe: "M1"         # M1, M5, M15, H1
+  max_open_positions_total: 3
+  max_open_positions_per_symbol: 1
+  cooldown_seconds_per_symbol: 60
+
+risk:
+  # Micro-trading safety limits
+  max_risk_per_trade_pct: 0.25      # % of equity risked per trade
+  max_daily_loss_pct: 2.0           # stop trading for the day after this loss
+  max_daily_trades: 30
+  max_spread_points: 50
+  min_equity_usd: 10
+  default_sl_points: 200
+  default_tp_points: 200
+  max_lot: 0.05
+  min_lot: 0.01
+  lot_step: 0.01
+
+agents:
+  orchestrator:
+    consensus_mode: "risk_veto"  # risk_veto | majority | unanimous
+    min_confidence: 0.55
+
+  enabled:
+    - name: "scalper_momentum"
+      kind: "momentum"
+      symbol: "XAUUSDm"
+      timeframe: "M1"
+      params:
+        fast_ema: 9
+        slow_ema: 21
+        momentum_lookback: 5
+        min_atr_points: 30
+        volume_min: 0
+
+    - name: "scalper_mean_revert"
+      kind: "mean_reversion"
+      symbol: "XAUUSDm"
+      timeframe: "M1"
+      params:
+        rsi_period: 14
+        rsi_buy_below: 30
+        rsi_sell_above: 70
+        bollinger_period: 20
+        bollinger_std: 2.0
+
+storage:
+  journal_path: "data/trade_journal.sqlite"
+  write_csv: true
+  csv_path: "data/trade_journal.csv"
